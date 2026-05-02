@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edge AI · Energy Forecast Dashboard</title>
+  <meta name="description" content="Real-time power consumption forecasting with TFLite edge model for Tetouan microgrid zones." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════════ -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">⚡</div>
+    <div>
+      <span class="nav-title">Edge AI Dashboard</span>
+      <span class="nav-sub">Energy Demand Forecasting</span>
+    </div>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText" class="status-text">Connecting…</span>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ MAIN GRID ════════════════════════════════ -->
+<main class="page">
+
+  <!-- ── TOP KPI CARDS ─────────────────────────────────────────────────────── -->
+  <section class="kpi-row">
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon">💾</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Model Size</div>
+        <div class="kpi-value" id="kpiSize">—</div>
+        <div class="kpi-badge" id="kpiSizeBadge">TFLite</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Inference Latency</div>
+        <div class="kpi-value" id="kpiLatency">—</div>
+        <div class="kpi-badge" id="kpiLatencyBadge">Live</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-icon">🧪</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Test Samples</div>
+        <div class="kpi-value" id="kpiSamples">—</div>
+        <div class="kpi-badge">Dataset</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Edge Constraints</div>
+        <div class="kpi-value" id="kpiStatus">—</div>
+        <div class="kpi-badge" id="kpiStatusBadge">Checking…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TWO-COLUMN LAYOUT ──────────────────────────────────────────────────── -->
+  <div class="two-col">
+
+    <!-- LEFT: Manual Predict Panel -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🎛 Live Prediction</h2>
+        <span class="panel-sub">Enter sensor readings</span>
+      </div>
+      <div class="panel-body">
+        <div class="input-grid">
+          <label class="input-group">
+            <span class="input-label">🌡 Temperature (°C)</span>
+            <input type="number" id="inTemp" class="inp" value="15" step="0.1" min="-10" max="50" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">💧 Humidity (%)</span>
+            <input type="number" id="inHumid" class="inp" value="60" step="0.1" min="0" max="100" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">💨 Wind Speed (m/s)</span>
+            <input type="number" id="inWind" class="inp" value="0.08" step="0.01" min="0" max="10" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">🏭 Zone 1 (Wh)</span>
+            <input type="number" id="inZ1" class="inp" value="30000" step="100" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">🏭 Zone 2 (Wh)</span>
+            <input type="number" id="inZ2" class="inp" value="20000" step="100" />
+          </label>
+          <label class="input-group">
+            <span class="input-label">🏭 Zone 3 (Wh)</span>
+            <input type="number" id="inZ3" class="inp" value="18000" step="100" />
+          </label>
+        </div>
+
+        <button class="btn btn-primary" id="btnPredict" onclick="runManualPredict()">
+          <span class="btn-icon">▶</span> Run Inference
+        </button>
+
+        <!-- Prediction result -->
+        <div id="manualResult" class="result-block hidden">
+          <div class="result-header">
+            <span>Predicted Next Hour</span>
+            <span class="latency-badge" id="manualLatency">—</span>
+          </div>
+          <div class="zone-bars">
+            <div class="zone-bar">
+              <div class="zone-bar-label">Zone 1</div>
+              <div class="zone-bar-track"><div class="zone-bar-fill z1-fill" id="barZ1"></div></div>
+              <div class="zone-bar-val" id="predZ1">—</div>
+            </div>
+            <div class="zone-bar">
+              <div class="zone-bar-label">Zone 2</div>
+              <div class="zone-bar-track"><div class="zone-bar-fill z2-fill" id="barZ2"></div></div>
+              <div class="zone-bar-val" id="predZ2">—</div>
+            </div>
+            <div class="zone-bar">
+              <div class="zone-bar-label">Zone 3</div>
+              <div class="zone-bar-track"><div class="zone-bar-fill z3-fill" id="barZ3"></div></div>
+              <div class="zone-bar-val" id="predZ3">—</div>
+            </div>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Total Grid Load</span>
+            <span class="total-val" id="predTotal">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Test-set single sample panel -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">🔬 Test Sample Inspector</h2>
+        <span class="panel-sub">Evaluate any test-set sample</span>
+      </div>
+      <div class="panel-body">
+        <div class="sample-row">
+          <label class="input-group flex-1">
+            <span class="input-label">Sample Index (0 – <span id="maxIdx">?</span>)</span>
+            <input type="number" id="sampleIdx" class="inp" value="0" min="0" step="1" />
+          </label>
+          <button class="btn btn-secondary" onclick="runTestPredict()">Evaluate</button>
+          <button class="btn btn-ghost" onclick="randomSample()">🎲 Random</button>
+        </div>
+
+        <div id="testResult" class="result-block hidden">
+          <div class="result-header">
+            <span>Sample #<span id="testIdx">0</span></span>
+            <span class="latency-badge" id="testLatency">—</span>
+          </div>
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Actual (Wh)</th>
+                <th>Predicted (Wh)</th>
+                <th>Error (Wh)</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Mini sparkline chart for this sample -->
+        <div class="chart-wrap mini-chart hidden" id="miniChartWrap">
+          <canvas id="miniChart" height="120"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── HISTORY CHART ──────────────────────────────────────────────────────── -->
+  <section class="panel wide-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">📈 Actual vs Predicted — Test Set</h2>
+      <div class="history-controls">
+        <label class="input-group row-group">
+          <span class="input-label">Show</span>
+          <select id="histN" class="inp sel">
+            <option value="100">100 samples</option>
+            <option value="200" selected>200 samples</option>
+            <option value="300">300 samples</option>
+            <option value="500">500 samples</option>
+          </select>
+        </label>
+        <button class="btn btn-secondary" onclick="loadHistory()">Refresh</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <!-- Metrics summary row -->
+      <div class="metrics-row" id="metricsRow"></div>
+      <!-- Chart image from backend -->
+      <div class="chart-img-wrap" id="chartImgWrap">
+        <div class="skeleton-chart">Loading chart…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EDGE AI SCORECARD ──────────────────────────────────────────────────── -->
+  <section class="panel wide-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">🛡 Edge AI Constraint Scorecard</h2>
+      <button class="btn btn-ghost" onclick="refreshMetrics()">↻ Refresh</button>
+    </div>
+    <div class="panel-body">
+      <div class="scorecard" id="scorecard">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════ TOAST ════════════════════════════════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
