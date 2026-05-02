@@ -188,29 +188,34 @@ xychart-beta
 ```
 Energy-Demand-Forecasting/
 │
-├── README.md                    # This file
+├── README.md                    # Project documentation with mermaid diagrams
+├── LICENSE                      # MIT License
+├── .gitignore                   # Ignores model binaries, results, pycache
 ├── requirements.txt             # Python dependencies
-├── .gitignore                   # Git ignore rules
 │
-├── powerconsumption.csv         # Dataset (Tetouan, 2017)
+├── run_pipeline.py              # Entry point — runs all 5 pipeline stages
+├── app.py                       # Entry point — starts Flask inference dashboard
 │
-├── utils.py                     # Shared constants, paths, helpers
-├── preprocessing.py             # Data pipeline (load → resample → normalize → sequences)
-├── train_model.py               # Model architecture & training
-├── convert_tflite.py            # Keras → TFLite conversion
-├── inference.py                 # TFLite inference + evaluation + plots
-├── edge_metrics.py              # Edge AI constraint checker
-├── run_pipeline.py              # One-command end-to-end runner
-├── app.py                       # Flask REST API backend
+├── data/                        # Dataset directory
+│   └── powerconsumption.csv     # Tetouan Power Consumption (52,417 rows, 10-min)
+│
+├── src/                         # All pipeline source modules
+│   ├── __init__.py
+│   ├── utils.py                 # Shared paths, constants, helpers
+│   ├── preprocessing.py         # Load → resample → normalize → sequences
+│   ├── train_model.py           # Model architecture and training
+│   ├── convert_tflite.py        # Keras → TFLite conversion + quantization
+│   ├── inference.py             # TFLite inference + evaluation + plots
+│   └── edge_metrics.py          # Edge AI constraint checker
 │
 ├── ui/                          # Web dashboard frontend
 │   ├── index.html               # Dashboard HTML
 │   ├── style.css                # Dark glassmorphism theme
-│   └── app.js                   # Interactive JavaScript
+│   └── app.js                   # Interactive JavaScript + Chart.js
 │
 ├── model/                       # Generated model artifacts (git-ignored)
-│   ├── energy_model.keras       # Trained Keras model
-│   ├── energy_model.tflite      # Converted TFLite model (15 KB)
+│   ├── energy_model.keras       # Trained Keras model (161 KB)
+│   ├── energy_model.tflite      # TFLite model with quantization (15 KB)
 │   ├── scaler.pkl               # Fitted MinMaxScaler
 │   └── processed_data.npz      # Preprocessed train/test arrays
 │
@@ -220,6 +225,7 @@ Energy-Demand-Forecasting/
 │   └── metrics_report.txt       # Edge AI + evaluation metrics
 │
 └── docs/                        # Documentation assets
+    ├── original_spec.md         # Original project specification
     └── screenshots/             # Dashboard screenshots for README
         ├── 01_dashboard_overview.png
         ├── 02_live_prediction.png

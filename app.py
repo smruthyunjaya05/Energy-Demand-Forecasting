@@ -37,9 +37,11 @@ import matplotlib.patches as mpatches
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 
-# ── Path setup so we can import utils even when running from project root ─────
+# ── Path setup — add src/ so all pipeline modules are importable ────────────
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, PROJECT_ROOT)
+_SRC = os.path.join(PROJECT_ROOT, "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
 
 from utils import (
     TFLITE_MODEL_PATH, SCALER_PATH, PROCESSED_DATA_PATH,
@@ -51,7 +53,7 @@ from utils import (
 # FLASK APP SETUP
 # =============================================================================
 
-app = Flask(__name__, static_folder="ui", static_url_path="/")
+app = Flask(__name__, static_folder=os.path.join(PROJECT_ROOT, "ui"), static_url_path="/")
 CORS(app)
 
 # =============================================================================

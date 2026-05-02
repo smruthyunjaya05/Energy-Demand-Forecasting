@@ -2,11 +2,11 @@
 run_pipeline.py -- Single entry-point to execute the complete Edge AI pipeline.
 
 Execution order:
-  1. preprocessing.py  -- load, resample, normalize, create sequences
-  2. train_model.py    -- build and train the dense model
-  3. convert_tflite.py -- convert to TFLite with quantization
-  4. inference.py      -- run TFLite inference, compute metrics, plot results
-  5. edge_metrics.py   -- measure and report Edge AI constraints
+  1. src/preprocessing.py  -- load, resample, normalize, create sequences
+  2. src/train_model.py    -- build and train the dense model
+  3. src/convert_tflite.py -- convert to TFLite with quantization
+  4. src/inference.py      -- run TFLite inference, compute metrics, plot results
+  5. src/edge_metrics.py   -- measure and report Edge AI constraints
 
 Usage:
     python run_pipeline.py
@@ -17,17 +17,21 @@ import io
 import time
 import os
 
-# Force UTF-8 output so Unicode status icons print correctly on Windows
+# ── Add src/ to path so all pipeline modules are importable ──────────────────
+_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+
+# Force UTF-8 output (Windows compatibility)
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 else:
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
-# Import TensorFlow early so its DLLs are loaded before any submodule
-# (avoids Windows DLL initialization issues on first import mid-process)
-os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")  # suppress oneDNN logs
-os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")   # suppress TF C++ logs
-import tensorflow as tf  # noqa: E402  (must be after env vars)
+# Import TensorFlow early to avoid Windows DLL init issues on first import
+os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+import tensorflow as tf  # noqa: E402
 
 from utils import section
 
