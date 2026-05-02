@@ -1,0 +1,55 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Model artifacts (large binary files — regenerate with run_pipeline.py)
+model/energy_model.keras
+model/energy_model.tflite
+model/scaler.pkl
+model/processed_data.npz
+
+# Generated result plots
+results/actual_vs_predicted.png
+results/training_history.png
+results/metrics_report.txt
+
+# Keep the directories themselves
+!model/.gitkeep
+!results/.gitkeep
+
+# Dataset (large CSV — download from UCI ML Repository)
+# powerconsumption.csv  ← uncomment to ignore the dataset too
+
+# IDEs
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+*.out
+
+# Flask
+instance/
+flask_session/
+
+# Antigravity / Gemini
+.gemini/
